@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Workout{% endblock %}
+
+{% block content %}
+    <h1>Add a New Workout</h1>
+
+    <form method="POST" action="{{ url_for('add_workout') }}">
+        <label for="date">Date:</label>
+        <input type="date" name="date" id="date" required>
+
+        <label for="workout_type">Workout Type:</label>
+        <input type="text" name="workout_type" id="workout_type" placeholder="e.g. Strength, Cardio" required>
+
+        <label for="duration_mins">Duration (minutes):</label>
+        <input type="number" name="duration_mins" id="duration_mins" min="1" required>
+
+        <label for="notes">Notes:</label>
+        <textarea name="notes" id="notes" placeholder="Optional notes..."></textarea>
+
+        <button type="submit">Save Workout</button>
+        <a href="{{ url_for('home') }}">Cancel</a>
+    </form>
+{% endblock %}

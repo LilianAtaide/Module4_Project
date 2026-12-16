@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ workout.workout_type }}{% endblock %}
+
+{% block content %}
+    <h1>{{ workout.workout_type }}</h1>
+    <p>📅 {{ workout.date }} &nbsp;|&nbsp; ⏱ {{ workout.duration_mins }} mins</p>
+    {% if workout.notes %}
+        <p>📝 {{ workout.notes }}</p>
+    {% endif %}
+
+    <a href="{{ url_for('edit_workout', id=workout.id) }}">Edit Workout</a>
+    <a href="{{ url_for('home') }}">Back to Home</a>
+
+    <h2>Exercises</h2>
+
+    {% if workout.exercises %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Exercise</th>
+                    <th>Sets</th>
+                    <th>Reps</th>
+                    <th>Weight (kg)</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for exercise in workout.exercises %}
+                <tr>
+                    <td>{{ exercise.name }}</td>
+                    <td>{{ exercise.sets or '-' }}</td>
+                    <td>{{ exercise.reps or '-' }}</td>
+                    <td>{{ exercise.weight_kg or '-' }}</td>
+                    <td>
+                        <form method="POST" action="{{ url_for('delete_exercise', exercise_id=exercise.id) }}">
+                            <button type="submit" onclick="return confirm('Delete this exercise?')">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No exercises logged yet.</p>
+    {% endif %}
+
+    <h3>Add Exercise</h3>
+    <form method="POST" action="{{ url_for('add_exercise', workout_id=workout.id) }}">
+        <label for="name">Exercise Name:</label>
+        <input type="text" name="name" id="name" required>
+
+        <label for="sets">Sets:</label>
+        <input type="number" name="sets" id="sets" min="1">
+
+        <label for="reps">Reps:</label>
+        <input type="number" name="reps" id="reps" min="1">
+
+        <label for="weight_kg">Weight (kg):</label>
+        <input type="number" name="weight_kg" id="weight_kg" step="0.5" min="0">
+
+        <button type="submit">Add Exercise</button>
+    </form>
+{% endblock %}
