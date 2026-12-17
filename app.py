@@ -18,11 +18,13 @@ with app.app_context():
 
 @app.route('/')
 def home():
+    # Display all workouts ordered by date, most recent first.
     workouts = Workout.query.all()
     return render_template('index.html', workouts=workouts)
 
 @app.route('/add', methods=['GET', 'POST'])
 def add_workout():
+    # Handle GET to show the form, POST to save a new workout to the database.
     if request.method == 'POST':
         date = request.form['date']
         workout_type = request.form['workout_type']
@@ -43,11 +45,13 @@ def add_workout():
 
 @app.route('/workout/<int:id>')
 def view_workout(id):
+    # Fetch a single workout by ID and display it with its exercises.
     workout = Workout.query.get_or_404(id)
     return render_template('view_workout.html', workout=workout)
 
 @app.route('/edit/<int:id>', methods=['GET', 'POST'])
 def edit_workout(id):
+    # GET loads the workout into the edit form. POST updates the record and redirects home.
     workout = Workout.query.get_or_404(id)
     if request.method == 'POST':
         workout.workout_type = request.form['workout_type']
@@ -60,6 +64,7 @@ def edit_workout(id):
 
 @app.route('/delete/<int:id>', methods=['POST'])
 def delete_workout(id):
+    # Delete the workout and all its linked exercises, then redirect home.
     workout = Workout.query.get_or_404(id)
     db.session.delete(workout)
     db.session.commit()
@@ -67,6 +72,7 @@ def delete_workout(id):
 
 @app.route('/workout/<int:workout_id>/add_exercise', methods=['POST'])
 def add_exercise(workout_id):
+    # Add a new exercise to the specified workout and redirect back to the workout page.
     workout = Workout.query.get_or_404(workout_id)
     name = request.form['name']
     sets = int(request.form['sets']) if request.form['sets'] else None
@@ -86,6 +92,7 @@ def add_exercise(workout_id):
 
 @app.route('/exercise/delete/<int:exercise_id>', methods=['POST'])
 def delete_exercise(exercise_id):
+    # Delete a single exercise and redirect back to its parent workout page.
     exercise = Exercise.query.get_or_404(exercise_id)
     workout_id = exercise.workout_id
     db.session.delete(exercise)
